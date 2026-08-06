@@ -1,0 +1,42 @@
+# Databricks Apps manifest.
+#
+# Streamlit runs behind the Apps reverse proxy, which terminates auth and forwards
+# the signed-in user as a header. XSRF protection is disabled because the proxy
+# rewrites the origin, which Streamlit would otherwise reject.
+command:
+  - 'streamlit'
+  - 'run'
+  - 'app.py'
+  - '--server.port'
+  - '8000'
+  - '--server.address'
+  - '0.0.0.0'
+  - '--server.headless'
+  - 'true'
+  - '--server.enableXsrfProtection'
+  - 'false'
+
+env:
+  # Copy these from the Lakebase "Connect" modal, "Parameters only" view.
+  - name: PGHOST
+    value: 'ep-divine-boat-d8gg2ucx.database.us-east-2.cloud.databricks.com'
+  - name: PGDATABASE
+    value: 'databricks_postgres'
+  # The app's service principal UUID, from the app's Environment tab.
+  - name: PGUSER
+    value: 'bd0eba16-56c6-441d-8a1c-accb26fad024'
+  - name: PGPORT
+    value: '5432'
+  - name: PGSSLMODE
+    value: 'require'
+
+  # --- Credential source: keep exactly ONE of the two blocks below. ---
+  #
+  # Lakebase Autoscaling (projects). Branch > Computes tab > Get ID >
+  # Copy resource name.
+  - name: ENDPOINT_NAME
+    value: 'projects/lakebase-support-app/branches/production/endpoints/primary'
+  #
+  # Lakebase database instance. Delete ENDPOINT_NAME above and uncomment this:
+  # - name: DB_INSTANCE_NAME
+  #   value: '<instance-name>'
